@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Player & Mods REST API — Справочник и тестер</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #26324d;
+      --text: #e6edf7;
+      --muted: #8b9bb8;
+      --accent: #4f8cff;
+      --accent-2: #22d3ee;
+      --get: #22c55e;
+      --post: #3b82f6;
+      --patch: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(79, 140, 255, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .config-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover { color: var(--text); border-color: #3a4c73; }
+    .tab.active {
+      background: rgba(79, 140, 255, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-box {
+      min-width: 260px;
+      flex: 0 1 340px;
+    }
+
+    .category-section {
+      margin-bottom: 30px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-title {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .endpoints-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: #384b73;
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .method {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .method-GET { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .method-POST { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .method-PATCH { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .path {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .runner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 28px;
+    }
+
+    .runner-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .runner-controls {
+      display: grid;
+      grid-template-columns: 130px 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+
+    pre {
+      margin: 12px 0 0;
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 320px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .config-bar { grid-template-columns: 1fr; }
+      .runner-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Игровое API &amp; Каталог модов</h1>
+        <p class="subtitle">Справочник всех эндпоинтов для игроков и быстрая проверка запросов с сайта</p>
+      </div>
+      <span class="status-pill" id="endpointCounter">0 эндпоинтов</span>
+    </header>
+
+    <section class="config-bar" aria-label="Настройки подключения">
+      <div class="field">
+        <label for="baseUrlInput">Base URL сервера / API</label>
+        <input id="baseUrlInput" type="text" value="https://example.com" placeholder="https://api.yourgame.com" />
+      </div>
+      <div class="field">
+        <label for="tokenInput">Bearer Token (опционально)</label>
+        <input id="tokenInput" type="password" placeholder="Вставь токен сессии игрока" />
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn btn-ghost" type="button" id="resetConfigBtn">Сбросить</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" id="categoryTabs" role="tablist"></div>
+      <input class="search-box" id="searchInput" type="text" placeholder="Поиск по методу, пути или описанию..." />
+    </div>
+
+    <main id="apiCatalog"></main>
+
+    <section class="runner" id="apiRunner">
+      <div class="runner-header">
+        <strong>Тестер запросов</strong>
+        <span class="status-pill" id="responseStatus">Ожидание запроса</span>
+      </div>
+      <div class="runner-controls">
+        <select id="runnerMethod" aria-label="HTTP метод">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PATCH">PATCH</option>
+        </select>
+        <input id="runnerPath" type="text" value="/api/player/profile" placeholder="/api/..." />
+        <button class="btn" type="button" id="sendRequestBtn">Отправить</button>
+      </div>
+      <div class="field">
+        <label for="runnerBody">JSON Body (для POST / PATCH)</label>
+        <textarea id="runnerBody" placeholder='{"example": true}'></textarea>
+      </div>
+      <pre id="responseOutput">// Нажми «Тест» на любой карточке или «Отправить» выше</pre>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    const API_CATEGORIES = [
+      {
+        id: "profile",
+        title: "1. Профиль и прогресс игрока",
+        items: [
+          { method: "GET", path: "/api/player/profile", desc: "Ник, аватар, ID игрока, дата регистрации, общее время в игре." },
+          { method: "GET", path: "/api/player/stats", desc: "Ключевые статистики: победы, поражения, рекорды, активность." },
+          { method: "GET", path: "/api/player/inventory", desc: "Предметы, скины или награды игрока." },
+          { method: "PATCH", path: "/api/player/settings", desc: "Обновление настроек профиля: язык интерфейса, видимость, уведомления.", sampleBody: '{\n  "language": "ru",\n  "publicProfile": true,\n  "notifications": true\n}' }
+        ]
+      },
+      {
+        id: "mods",
+        title: "2. Моды и контент",
+        items: [
+          { method: "GET", path: "/api/mods", desc: "Список доступных модов: поиск, фильтры по тегам, языку (lua/csharp), популярности." },
+          { method: "GET", path: "/api/mods/{modId}", desc: "Карточка мода: описание, версия, автор, дата обновления, список зависимостей." },
+          { method: "GET", path: "/api/mods/{modId}/download", desc: "Ссылка или поток скачивания архива/файла мода и счётчик загрузок." },
+          { method: "POST", path: "/api/mods/{modId}/rate", desc: "Оценка или отзыв игрока на мод.", sampleBody: '{\n  "rating": 5,\n  "comment": "Отлично работает с последним патчем"\n}' },
+          { method: "GET", path: "/api/player/mods", desc: "Список модов, которые игрок добавил в избранное или подписался на них." }
+        ]
+      },
+      {
+        id: "leaderboards",
+        title: "3. Лидерборды, матчи и серверы",
+        items: [
+          { method: "GET", path: "/api/leaderboard", desc: "Таблица лидеров по выбранному режиму или метрике с пагинацией и позицией игрока." },
+          { method: "GET", path: "/api/servers", desc: "Статус серверов/миров: онлайн, пинг/регион, версия, режим." },
+          { method: "GET", path: "/api/matches/recent", desc: "История последних игр и сессий игрока." }
+        ]
+      },
+      {
+        id: "social",
+        title: "4. Социальные функции и уведомления",
+        items: [
+          { method: "GET", path: "/api/notifications", desc: "Уведомления игрока: ответы, обновления модов, системные новости." },
+          { method: "POST", path: "/api/notifications/read", desc: "Отметка уведомлений как прочитанных.", sampleBody: '{\n  "ids": ["all"]\n}' },
+          { method: "GET", path: "/api/friends", desc: "Список друзей и их статус в сети." }
+        ]
+      },
+      {
+        id: "auth",
+        title: "5. Авторизация и сессия",
+        items: [
+          { method: "POST", path: "/api/auth/login", desc: "Вход игрока в аккаунт.", sampleBody: '{\n  "login": "player_nick",\n  "password": "secret"\n}' },
+          { method: "POST", path: "/api/auth/logout", desc: "Выход из текущей сессии." },
+          { method: "POST", path: "/api/auth/refresh", desc: "Обновление токена сессии." },
+          { method: "GET", path: "/api/auth/me", desc: "Проверка текущей сессии и быстрая информация об авторизованном пользователе." }
+        ]
+      }
+    ];
+
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    const tabsEl = document.getElementById("categoryTabs");
+    const catalogEl = document.getElementById("apiCatalog");
+    const searchInput = document.getElementById("searchInput");
+    const counterEl = document.getElementById("endpointCounter");
+    const baseUrlInput = document.getElementById("baseUrlInput");
+    const tokenInput = document.getElementById("tokenInput");
+    const runnerMethod = document.getElementById("runnerMethod");
+    const runnerPath = document.getElementById("runnerPath");
+    const runnerBody = document.getElementById("runnerBody");
+    const responseOutput = document.getElementById("responseOutput");
+    const responseStatus = document.getElementById("responseStatus");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function renderTabs() {
+      const allTabs = [{ id: "all", title: "Все категории" }, ...API_CATEGORIES];
+      tabsEl.innerHTML = "";
+
+      allTabs.forEach(tab => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (activeCategory === tab.id ? " active" : "");
+        btn.textContent = tab.title;
+        btn.addEventListener("click", () => {
+          activeCategory = tab.id;
+          renderTabs();
+          renderCatalog();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function matchesSearch(item) {
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        item.method.toLowerCase().includes(q) ||
+        item.path.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q)
+      );
+    }
+
+    function renderCatalog() {
+      catalogEl.innerHTML = "";
+      let totalShown = 0;
+
+      API_CATEGORIES.forEach(cat => {
+        if (activeCategory !== "all" && activeCategory !== cat.id) return;
+        const filtered = cat.items.filter(matchesSearch);
+        if (filtered.length === 0) return;
+
+        totalShown += filtered.length;
+
+        const section = document.createElement("section");
+        section.className = "category-section";
+
+        const header = document.createElement("div");
+        header.className = "category-header";
+        header.innerHTML = `
+          <h2 class="category-title">${cat.title}</h2>
+          <span class="badge-count">${filtered.length}</span>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = "endpoints-grid";
+
+        filtered.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <span class="method method-${item.method}">${item.method}</span>
+                <code class="path">${item.path}</code>
+              </div>
+              <p class="desc" style="margin-top: 10px;">${item.desc}</p>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-ghost copy-btn" type="button">Копировать</button>
+              <button class="btn btn-ghost test-btn" type="button">Тест</button>
+            </div>
+          `;
+
+          card.querySelector(".copy-btn").addEventListener("click", () => {
+            navigator.clipboard?.writeText(`${item.method} ${item.path}`);
+            showToast(`Скопировано: ${item.path}`);
+          });
+
+          card.querySelector(".test-btn").addEventListener("click", () => {
+            runnerMethod.value = item.method;
+            runnerPath.value = item.path;
+            runnerBody.value = item.sampleBody || "";
+            document.getElementById("apiRunner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+
+          grid.appendChild(card);
+        });
+
+        section.appendChild(header);
+        section.appendChild(grid);
+        catalogEl.appendChild(section);
+      });
+
+      counterEl.textContent = `${totalShown} эндпоинтов`;
+
+      if (totalShown === 0) {
+        catalogEl.innerHTML = `<p class="desc">Ничего не найдено по запросу «${searchQuery}».</p>`;
+      }
+    }
+
+    document.getElementById("sendRequestBtn").addEventListener("click", async () => {
+      const baseUrl = baseUrlInput.value.trim().replace(/\/+$/, "");
+      const rawPath = runnerPath.value.trim();
+      const path = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
+      const method = runnerMethod.value;
+      const url = `${baseUrl}${path}`;
+
+      const headers = { "Accept": "application/json" };
+      const token = tokenInput.value.trim();
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      const options = { method, headers };
+
+      if (method !== "GET" && runnerBody.value.trim()) {
+        headers["Content-Type"] = "application/json";
+        options.body = runnerBody.value.trim();
+      }
+
+      responseStatus.textContent = "Отправка...";
+      responseOutput.textContent = `Запрос: ${method} ${url}`;
+
+      try {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        responseStatus.textContent = `${res.status} ${res.statusText}`;
+
+        try {
+          const parsed = JSON.parse(text);
+          responseOutput.textContent = JSON.stringify(parsed, null, 2);
+        } catch {
+          responseOutput.textContent = text || "(пустой ответ)";
+        }
+      } catch (err) {
+        responseStatus.textContent = "Ошибка сети / CORS";
+        responseOutput.textContent = String(err);
+      }
+    });
+
+    document.getElementById("resetConfigBtn").addEventListener("click", () => {
+      baseUrlInput.value = "https://example.com";
+      tokenInput.value = "";
+      searchInput.value = "";
+      searchQuery = "";
+      activeCategory = "all";
+      renderTabs();
+      renderCatalog();
+    });
+
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderCatalog();
+    });
+
+    renderTabs();
+    renderCatalog();
+  </script>
+</body>
+</html>
