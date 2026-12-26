@@ -1,638 +1,631 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Player & Mods REST API — Справочник и тестер</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182032;
-      --border: #26324d;
-      --text: #e6edf7;
-      --muted: #8b9bb8;
-      --accent: #4f8cff;
-      --accent-2: #22d3ee;
-      --get: #22c55e;
-      --post: #3b82f6;
-      --patch: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(79, 140, 255, 0.16), transparent 60%),
-        radial-gradient(700px 380px at 90% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .config-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 20px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    input, select, textarea, button {
-      font-family: inherit;
-      color: var(--text);
-    }
-
-    input[type="text"], input[type="password"], select, textarea {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      background: var(--accent);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    .btn:hover { opacity: 0.92; }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-ghost {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-weight: 500;
-      padding: 7px 11px;
-      font-size: 0.8rem;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab:hover { color: var(--text); border-color: #3a4c73; }
-    .tab.active {
-      background: rgba(79, 140, 255, 0.16);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .search-box {
-      min-width: 260px;
-      flex: 0 1 340px;
-    }
-
-    .category-section {
-      margin-bottom: 30px;
-    }
-
-    .category-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .category-title {
-      margin: 0;
-      font-size: 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-count {
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .endpoints-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .card:hover {
-      border-color: #384b73;
-      transform: translateY(-1px);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .method {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 7px;
-      letter-spacing: 0.04em;
-    }
-
-    .method-GET { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
-    .method-POST { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
-    .method-PATCH { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-
-    .path {
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      color: #f8fafc;
-      word-break: break-all;
-    }
-
-    .desc {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-    }
-
-    .runner {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-top: 28px;
-    }
-
-    .runner-header {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .runner-controls {
-      display: grid;
-      grid-template-columns: 130px 1fr auto;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 92px;
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      resize: vertical;
-    }
-
-    pre {
-      margin: 12px 0 0;
-      background: #070a10;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      overflow-x: auto;
-      max-height: 320px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .status-pill {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: var(--panel-2);
-      border: 1px solid var(--accent);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: all 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 760px) {
-      .config-bar { grid-template-columns: 1fr; }
-      .runner-controls { grid-template-columns: 1fr; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB Sandbox — Документация API модов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-btn.active {
+            background-color: rgb(99 102 241 / 0.15);
+            color: rgb(99 102 241);
+            border-color: rgb(99 102 241 / 0.35);
+        }
+        .dark .tab-btn.active {
+            background-color: rgb(99 102 241 / 0.22);
+            color: rgb(165 180 252);
+            border-color: rgb(99 102 241 / 0.45);
+        }
+        pre { tab-size: 4; }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Игровое API &amp; Каталог модов</h1>
-        <p class="subtitle">Справочник всех эндпоинтов для игроков и быстрая проверка запросов с сайта</p>
-      </div>
-      <span class="status-pill" id="endpointCounter">0 эндпоинтов</span>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Верхняя шапка -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-extrabold shadow-md shadow-indigo-500/20">
+                    GB
+                </div>
+                <div>
+                    <div class="font-bold text-sm sm:text-base leading-tight">GB Sandbox Mods</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Официальная документация API</div>
+                </div>
+            </div>
+
+            <!-- Десктопная навигация -->
+            <nav class="hidden md:flex items-center gap-1.5">
+                <button data-tab="overview" class="tab-btn active px-3.5 py-2 rounded-xl text-sm font-medium border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 transition">Обзор</button>
+                <button data-tab="tutorial" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 transition">Как сделать мод</button>
+                <button data-tab="builder" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 transition">Конструктор мода</button>
+                <button data-tab="security" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 transition">Безопасность</button>
+                <button data-tab="api" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-medium border border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 transition">Справочник API</button>
+            </nav>
+
+            <!-- Кнопки справа (без Промпта ИИ!) -->
+            <div class="flex items-center gap-2">
+                <button id="theme-toggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Сменить тему">
+                    <span id="theme-icon">☀️</span>
+                </button>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Меню">
+                    ☰
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобильное меню -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 px-4 py-3 bg-white dark:bg-slate-950 space-y-1.5">
+            <button data-tab="overview" class="tab-btn active w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent">Обзор</button>
+            <button data-tab="tutorial" class="tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent">Как сделать мод</button>
+            <button data-tab="builder" class="tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent">Конструктор мода</button>
+            <button data-tab="security" class="tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent">Безопасность</button>
+            <button data-tab="api" class="tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border border-transparent">Справочник API</button>
+        </div>
     </header>
 
-    <section class="config-bar" aria-label="Настройки подключения">
-      <div class="field">
-        <label for="baseUrlInput">Base URL сервера / API</label>
-        <input id="baseUrlInput" type="text" value="https://example.com" placeholder="https://api.yourgame.com" />
-      </div>
-      <div class="field">
-        <label for="tokenInput">Bearer Token (опционально)</label>
-        <input id="tokenInput" type="password" placeholder="Вставь токен сессии игрока" />
-      </div>
-      <div class="field">
-        <label>&nbsp;</label>
-        <button class="btn btn-ghost" type="button" id="resetConfigBtn">Сбросить</button>
-      </div>
-    </section>
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <div class="toolbar">
-      <div class="tabs" id="categoryTabs" role="tablist"></div>
-      <input class="search-box" id="searchInput" type="text" placeholder="Поиск по методу, пути или описанию..." />
+        <!-- Вкладка 1: ОБЗОР -->
+        <section id="tab-overview" class="tab-panel space-y-8">
+            <div class="p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-indigo-600/10 via-purple-600/10 to-slate-100 dark:to-slate-900 border border-indigo-500/20">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 mb-4">
+                    Поддержка Lua и C# (.dll)
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
+                    Создавайте моды для <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-500">GB Sandbox</span>
+                </h1>
+                <p class="text-slate-600 dark:text-slate-300 max-w-2xl text-base sm:text-lg leading-relaxed mb-6">
+                    Спавните объекты, добавляйте физику, рисуйте свои окна с кнопками и ползунками, реагируйте на клавиши и сохраняйте данные игроков. Всё это работает через простой и безопасный API.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="switchTab('tutorial')" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition">
+                        Начать обучение →
+                    </button>
+                    <button onclick="switchTab('builder')" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 font-semibold text-sm transition">
+                        Открыть конструктор мода
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-2xl mb-3">🎮</div>
+                    <h3 class="font-bold text-lg mb-1">Два языка на выбор</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Пишите скрипты на простом <strong>Lua</strong> (через глобальную переменную <code>game</code>) или на <strong>C#</strong> (сборка <code>.dll</code> с точкой входа <code>ModMain.OnLoad</code>).</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-2xl mb-3">🧩</div>
+                    <h3 class="font-bold text-lg mb-1">GUI и физика</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Создавайте перетаскиваемые окна с кнопками, ползунками и полями ввода. Добавляйте гравитацию, импульсы и лучи (Raycast) одной строкой.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="text-2xl mb-3">🛡️</div>
+                    <h3 class="font-bold text-lg mb-1">Встроенная защита</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Все моды автоматически проверяются системой безопасности перед запуском, чтобы игроки могли спокойно устанавливать контент сообщества.</p>
+                </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-amber-500/30 bg-amber-500/5 text-sm">
+                <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">💡 Совет для работы с нейросетями</div>
+                <p class="text-slate-600 dark:text-slate-300">
+                    Нажмите ссылку <strong>«Промпт для ИИ»</strong> в самом низу любой страницы — в буфер обмена скопируется краткое и понятное описание всего API, чтобы любая нейросеть могла писать моды специально под GB Sandbox.
+                </p>
+            </div>
+        </section>
+
+        <!-- Вкладка 2: КАК СДЕЛАТЬ МОД -->
+        <section id="tab-tutorial" class="tab-panel hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Как сделать свой первый мод</h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">Всего 3 простых шага — и ваш мод заработает в игре.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">1</span>
+                        <h3 class="font-bold text-lg">Создайте папку мода</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">
+                        Перейдите в папку с игрой и откройте (или создайте) каталог <code>Mods/</code>. Внутри создайте папку для своего мода, например <code>Mods/MyFirstMod/</code>.
+                    </p>
+                    <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">GB Sandbox/
+└── Mods/
+    └── MyFirstMod/
+        ├── info.json      (описание мода)
+        └── main.lua       (или ModMain.dll для C#)</pre>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">2</span>
+                        <h3 class="font-bold text-lg">Создайте файл info.json</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">
+                        Этот файл рассказывает игре, как называется ваш мод, на каком языке он написан (<code>"lua"</code> или <code>"csharp"</code>) и какой файл запускать.
+                    </p>
+                    <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">{
+    "Name": "Мой первый мод",
+    "icon": "icon.png",
+    "Version": "1.0.0",
+    "side": "Shared",
+    "vector": "lua",
+    "code": "main.lua"
+}</pre>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">3</span>
+                        <h3 class="font-bold text-lg">Напишите код мода</h3>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-xs font-semibold text-indigo-500 mb-1.5">Вариант A: Lua (main.lua)</div>
+                            <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">game:Log("Ваш текст сообщения в консоль")
+
+local cube = game:CreatePrimitive("Cube", 0, 3, 0)
+game:SetColor(cube, 0.2, 0.6, 1.0, 1.0)
+game:AddRigidbody(cube, 2.0, true)</pre>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-purple-500 mb-1.5">Вариант B: C# (ModMain.cs → .dll)</div>
+                            <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">public class ModMain
+{
+    public void OnLoad(GameModAPI api)
+    {
+        api.Log("Ваш текст сообщения в консоль");
+        int cube = api.CreatePrimitive("Cube", 0, 3, 0);
+        api.SetColor(cube, 1f, 0.4f, 0.2f, 1f);
+        api.AddRigidbody(cube, 2f, true);
+    }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Вкладка 3: КОНСТРУКТОР МОДА -->
+        <section id="tab-builder" class="tab-panel hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Конструктор простого мода</h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">Настройте параметры ниже и скачайте готовые файлы <code>info.json</code> и скрипт мода.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                <!-- Настройки -->
+                <div class="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Название мода</label>
+                        <input id="b-name" type="text" value="MyCoolMod" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Версия</label>
+                            <input id="b-version" type="text" value="1.0.0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Язык</label>
+                            <select id="b-lang" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="lua">Lua (main.lua)</option>
+                                <option value="csharp">C# (ModMain.cs)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Какой объект создать при старте?</label>
+                        <select id="b-primitive" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Cube">Cube (Куб)</option>
+                            <option value="Sphere">Sphere (Сфера)</option>
+                            <option value="Cylinder">Cylinder (Цилиндр)</option>
+                            <option value="Capsule">Capsule (Капсула)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2.5 pt-2">
+                        <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                            <input id="b-physics" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600">
+                            <span>Добавить физику и гравитацию (Rigidbody)</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                            <input id="b-gui" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600">
+                            <span>Создать окно с надписью и кнопкой (GUI)</span>
+                        </label>
+                    </div>
+
+                    <button id="download-mod-btn" class="w-full mt-4 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+                        ⬇ Скачать простой мод
+                    </button>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                        Скачаются два файла: <code>info.json</code> и файл с кодом мода.
+                    </p>
+                </div>
+
+                <!-- Предпросмотр файлов -->
+                <div class="lg:col-span-3 space-y-4">
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-indigo-500 uppercase tracking-wider">info.json</span>
+                            <button onclick="copyText(document.getElementById('out-json').textContent, 'info.json скопирован!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition">Копировать</button>
+                        </div>
+                        <pre id="out-json" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto"></pre>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="out-code-label" class="text-xs font-bold text-purple-500 uppercase tracking-wider">main.lua</span>
+                            <button onclick="copyText(document.getElementById('out-code').textContent, 'Код мода скопирован!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500 hover:text-white transition">Копировать</button>
+                        </div>
+                        <pre id="out-code" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Вкладка 4: БЕЗОПАСНОСТЬ -->
+        <section id="tab-security" class="tab-panel hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Правила безопасности для модов</h2>
+                <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">Чтобы защитить игроков, перед загрузкой каждый мод автоматически проверяется.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-6 rounded-2xl bg-rose-500/5 border border-rose-500/20">
+                    <h3 class="font-bold text-rose-600 dark:text-rose-400 mb-3">❌ Что запрещено в C#-модах</h3>
+                    <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
+                        <li>Прямой доступ к файлам компьютера (<code>System.IO</code>)</li>
+                        <li>Сетевые запросы и сокеты (<code>System.Net</code>, <code>UnityWebRequest</code>)</li>
+                        <li>Запуск сторонних программ (<code>System.Diagnostics.Process</code>)</li>
+                        <li>Рефлексия и генерация кода (<code>System.Reflection</code>, <code>Emit</code>)</li>
+                        <li>Работа с реестром Windows и неуправляемым кодом (<code>InteropServices</code>)</li>
+                    </ul>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
+                    <h3 class="font-bold text-emerald-600 dark:text-emerald-400 mb-3">✅ Безопасные альтернативы через API</h3>
+                    <ul class="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc list-inside">
+                        <li>Для сохранения текста используйте <code>SaveString</code> / <code>LoadString</code></li>
+                        <li>Для файлов мода используйте <code>SaveFile</code> / <code>LoadFile</code> (изолированная папка)</li>
+                        <li>Для создания интерфейса используйте встроенный GUI (<code>CreateWindow</code> и т.д.)</li>
+                        <li>Для работы со сценой и объектами — методы <code>CreatePrimitive</code>, <code>SpawnPrefab</code>, <code>FindObjectByName</code></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Вкладка 5: СПРАВОЧНИК API -->
+        <section id="tab-api" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">Справочник API</h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm">В Lua вызывайте методы через <code>game:ИмяМетода(...)</code>, в C# — через <code>api.ИмяМетода(...)</code>.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <input id="search-input" type="text" placeholder="Поиск метода..." class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-56">
+                    <select id="cat-filter" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Все категории</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="api-list" class="grid grid-cols-1 gap-3"></div>
+        </section>
+
+    </main>
+
+    <!-- Футер (Промпт для ИИ находится ТОЛЬКО здесь!) -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div>© GB Sandbox — Документация API модов</div>
+            <div class="flex items-center gap-6">
+                <a href="#author" onclick="event.preventDefault(); showToast('Автор: разработчик GB Sandbox');" class="hover:text-indigo-500 transition font-medium">
+                    Автор
+                </a>
+                <button id="ai-prompt-footer-btn" class="hover:text-indigo-500 transition font-medium">
+                    🤖 Промпт для ИИ
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Уведомление (Toast) вместо alert() -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Скопировано!
     </div>
 
-    <main id="apiCatalog"></main>
+    <script>
+        // Список всех публичных методов API (без раскрытия закрытого C#-кода)
+        const API_METHODS = [
+            // Система и время
+            { cat: 'Система и время', name: 'Log(message)', ret: 'void', desc: 'Выводит обычное сообщение в консоль игры с префиксом [MOD].', example: 'game:Log("Ваш текст сообщения")' },
+            { cat: 'Система и время', name: 'LogWarning(message)', ret: 'void', desc: 'Выводит предупреждение в консоль игры.', example: 'game:LogWarning("Ваш текст предупреждения")' },
+            { cat: 'Система и время', name: 'LogError(message)', ret: 'void', desc: 'Выводит ошибку в консоль игры.', example: 'game:LogError("Ваш текст ошибки")' },
+            { cat: 'Система и время', name: 'Exit()', ret: 'void', desc: 'Закрывает игру.', example: 'game:Exit()' },
+            { cat: 'Система и время', name: 'GetDeltaTime()', ret: 'float', desc: 'Время (в секундах), прошедшее с прошлого кадра.', example: 'local dt = game:GetDeltaTime()' },
+            { cat: 'Система и время', name: 'GetFixedDeltaTime()', ret: 'float', desc: 'Фиксированный шаг времени физики.', example: 'local fdt = game:GetFixedDeltaTime()' },
+            { cat: 'Система и время', name: 'GetTime()', ret: 'float', desc: 'Время с момента запуска игры в секундах.', example: 'local t = game:GetTime()' },
+            { cat: 'Система и время', name: 'SetTimeScale(scale)', ret: 'void', desc: 'Меняет скорость времени в игре (от 0 до 10).', example: 'game:SetTimeScale(0.5)' },
+            { cat: 'Система и время', name: 'GetTimeScale()', ret: 'float', desc: 'Возвращает текущую скорость времени.', example: 'local s = game:GetTimeScale()' },
 
-    <section class="runner" id="apiRunner">
-      <div class="runner-header">
-        <strong>Тестер запросов</strong>
-        <span class="status-pill" id="responseStatus">Ожидание запроса</span>
-      </div>
-      <div class="runner-controls">
-        <select id="runnerMethod" aria-label="HTTP метод">
-          <option value="GET">GET</option>
-          <option value="POST">POST</option>
-          <option value="PATCH">PATCH</option>
-        </select>
-        <input id="runnerPath" type="text" value="/api/player/profile" placeholder="/api/..." />
-        <button class="btn" type="button" id="sendRequestBtn">Отправить</button>
-      </div>
-      <div class="field">
-        <label for="runnerBody">JSON Body (для POST / PATCH)</label>
-        <textarea id="runnerBody" placeholder='{"example": true}'></textarea>
-      </div>
-      <pre id="responseOutput">// Нажми «Тест» на любой карточке или «Отправить» выше</pre>
-    </section>
-  </div>
+            // GUI Интерфейс
+            { cat: 'GUI Интерфейс', name: 'CreateWindow(title, x, y, width, height)', ret: 'int', desc: 'Создаёт перетаскиваемое окно и возвращает его windowId.', example: 'local win = game:CreateWindow("Название окна", 20, 20, 240, 180)' },
+            { cat: 'GUI Интерфейс', name: 'RemoveWindow(windowId)', ret: 'void', desc: 'Удаляет окно по ID.', example: 'game:RemoveWindow(win)' },
+            { cat: 'GUI Интерфейс', name: 'SetWindowVisible(windowId, visible)', ret: 'void', desc: 'Показывает или скрывает окно.', example: 'game:SetWindowVisible(win, false)' },
+            { cat: 'GUI Интерфейс', name: 'ClearWindows()', ret: 'void', desc: 'Удаляет все созданные окна.', example: 'game:ClearWindows()' },
+            { cat: 'GUI Интерфейс', name: 'AddLabel(windowId, text)', ret: 'int', desc: 'Добавляет текстовую метку в окно.', example: 'local lbl = game:AddLabel(win, "Ваш текст надписи")' },
+            { cat: 'GUI Интерфейс', name: 'SetLabelText(windowId, widgetId, text)', ret: 'void', desc: 'Обновляет текст метки.', example: 'game:SetLabelText(win, lbl, "Новый текст надписи")' },
+            { cat: 'GUI Интерфейс', name: 'AddButton(windowId, text)', ret: 'int', desc: 'Добавляет кнопку в окно.', example: 'local btn = game:AddButton(win, "Текст на кнопке")' },
+            { cat: 'GUI Интерфейс', name: 'WasButtonClicked(windowId, widgetId)', ret: 'bool', desc: 'Возвращает true один раз при нажатии на кнопку.', example: 'if game:WasButtonClicked(win, btn) then game:Log("Кнопку нажали!") end' },
+            { cat: 'GUI Интерфейс', name: 'AddSlider(windowId, label, min, max, value)', ret: 'int', desc: 'Добавляет ползунок.', example: 'local s = game:AddSlider(win, "Название ползунка", 0, 10, 1)' },
+            { cat: 'GUI Интерфейс', name: 'GetSliderValue(windowId, widgetId)', ret: 'float', desc: 'Возвращает текущее значение ползунка.', example: 'local v = game:GetSliderValue(win, s)' },
+            { cat: 'GUI Интерфейс', name: 'SetSliderValue(windowId, widgetId, value)', ret: 'void', desc: 'Устанавливает значение ползунка.', example: 'game:SetSliderValue(win, s, 5)' },
+            { cat: 'GUI Интерфейс', name: 'AddTextField(windowId, initialText)', ret: 'int', desc: 'Добавляет поле ввода текста.', example: 'local inp = game:AddTextField(win, "Начальный текст в поле")' },
+            { cat: 'GUI Интерфейс', name: 'GetTextFieldValue(windowId, widgetId)', ret: 'string', desc: 'Получает введённый текст.', example: 'local txt = game:GetTextFieldValue(win, inp)' },
+            { cat: 'GUI Интерфейс', name: 'SetTextFieldValue(windowId, widgetId, text)', ret: 'void', desc: 'Устанавливает текст в поле ввода.', example: 'game:SetTextFieldValue(win, inp, "Новый текст в поле")' },
 
-  <div class="toast" id="toast">Скопировано</div>
+            // Объекты и префабы
+            { cat: 'Объекты и префабы', name: 'CreatePrimitive(typeName, x, y, z)', ret: 'int', desc: 'Создаёт примитив (Cube, Sphere, Cylinder, Capsule, Plane) и возвращает ID.', example: 'local id = game:CreatePrimitive("Cube", 0, 2, 0)' },
+            { cat: 'Объекты и префабы', name: 'SpawnPrefab(resourcePath, x, y, z)', ret: 'int', desc: 'Загружает и спавнит префаб из папки Resources.', example: 'local id = game:SpawnPrefab("Props/Barrel", 0, 1, 0)' },
+            { cat: 'Объекты и префабы', name: 'FindObjectByName(name)', ret: 'int', desc: 'Ищет объект на сцене по имени и возвращает его ID (или -1).', example: 'local player = game:FindObjectByName("Player")' },
+            { cat: 'Объекты и префабы', name: 'DestroyObject(id)', ret: 'void', desc: 'Удаляет объект по его ID.', example: 'game:DestroyObject(id)' },
+            { cat: 'Объекты и префабы', name: 'ClearAllSpawned()', ret: 'void', desc: 'Удаляет все объекты, зарегистрированные модом.', example: 'game:ClearAllSpawned()' },
+            { cat: 'Объекты и префабы', name: 'GetSpawnedCount()', ret: 'int', desc: 'Количество активных объектов, отслеживаемых модом.', example: 'local n = game:GetSpawnedCount()' },
+            { cat: 'Объекты и префабы', name: 'SetName(id, newName)', ret: 'void', desc: 'Переименовывает объект.', example: 'game:SetName(id, "Новое имя объекта")' },
+            { cat: 'Объекты и префабы', name: 'GetName(id)', ret: 'string', desc: 'Возвращает имя объекта.', example: 'local name = game:GetName(id)' },
+            { cat: 'Объекты и префабы', name: 'SetActive(id, active)', ret: 'void', desc: 'Включает или выключает объект.', example: 'game:SetActive(id, false)' },
+            { cat: 'Объекты и префабы', name: 'IsActive(id)', ret: 'bool', desc: 'Проверяет, активен ли объект на сцене.', example: 'local active = game:IsActive(id)' },
+            { cat: 'Объекты и префабы', name: 'SetParent(childId, parentId)', ret: 'void', desc: 'Назначает родительский объект (-1 чтобы отвязать).', example: 'game:SetParent(childId, parentId)' },
 
-  <script>
-    const API_CATEGORIES = [
-      {
-        id: "profile",
-        title: "1. Профиль и прогресс игрока",
-        items: [
-          { method: "GET", path: "/api/player/profile", desc: "Ник, аватар, ID игрока, дата регистрации, общее время в игре." },
-          { method: "GET", path: "/api/player/stats", desc: "Ключевые статистики: победы, поражения, рекорды, активность." },
-          { method: "GET", path: "/api/player/inventory", desc: "Предметы, скины или награды игрока." },
-          { method: "PATCH", path: "/api/player/settings", desc: "Обновление настроек профиля: язык интерфейса, видимость, уведомления.", sampleBody: '{\n  "language": "ru",\n  "publicProfile": true,\n  "notifications": true\n}' }
-        ]
-      },
-      {
-        id: "mods",
-        title: "2. Моды и контент",
-        items: [
-          { method: "GET", path: "/api/mods", desc: "Список доступных модов: поиск, фильтры по тегам, языку (lua/csharp), популярности." },
-          { method: "GET", path: "/api/mods/{modId}", desc: "Карточка мода: описание, версия, автор, дата обновления, список зависимостей." },
-          { method: "GET", path: "/api/mods/{modId}/download", desc: "Ссылка или поток скачивания архива/файла мода и счётчик загрузок." },
-          { method: "POST", path: "/api/mods/{modId}/rate", desc: "Оценка или отзыв игрока на мод.", sampleBody: '{\n  "rating": 5,\n  "comment": "Отлично работает с последним патчем"\n}' },
-          { method: "GET", path: "/api/player/mods", desc: "Список модов, которые игрок добавил в избранное или подписался на них." }
-        ]
-      },
-      {
-        id: "leaderboards",
-        title: "3. Лидерборды, матчи и серверы",
-        items: [
-          { method: "GET", path: "/api/leaderboard", desc: "Таблица лидеров по выбранному режиму или метрике с пагинацией и позицией игрока." },
-          { method: "GET", path: "/api/servers", desc: "Статус серверов/миров: онлайн, пинг/регион, версия, режим." },
-          { method: "GET", path: "/api/matches/recent", desc: "История последних игр и сессий игрока." }
-        ]
-      },
-      {
-        id: "social",
-        title: "4. Социальные функции и уведомления",
-        items: [
-          { method: "GET", path: "/api/notifications", desc: "Уведомления игрока: ответы, обновления модов, системные новости." },
-          { method: "POST", path: "/api/notifications/read", desc: "Отметка уведомлений как прочитанных.", sampleBody: '{\n  "ids": ["all"]\n}' },
-          { method: "GET", path: "/api/friends", desc: "Список друзей и их статус в сети." }
-        ]
-      },
-      {
-        id: "auth",
-        title: "5. Авторизация и сессия",
-        items: [
-          { method: "POST", path: "/api/auth/login", desc: "Вход игрока в аккаунт.", sampleBody: '{\n  "login": "player_nick",\n  "password": "secret"\n}' },
-          { method: "POST", path: "/api/auth/logout", desc: "Выход из текущей сессии." },
-          { method: "POST", path: "/api/auth/refresh", desc: "Обновление токена сессии." },
-          { method: "GET", path: "/api/auth/me", desc: "Проверка текущей сессии и быстрая информация об авторизованном пользователе." }
-        ]
-      }
-    ];
+            // Трансформ и цвет
+            { cat: 'Трансформ и цвет', name: 'SetPosition(id, x, y, z)', ret: 'void', desc: 'Устанавливает позицию объекта в мире.', example: 'game:SetPosition(id, 0, 5, 0)' },
+            { cat: 'Трансформ и цвет', name: 'GetPosition(id)', ret: 'table {x,y,z}', desc: 'Возвращает таблицу с координатами объекта.', example: 'local pos = game:GetPosition(id)' },
+            { cat: 'Трансформ и цвет', name: 'SetRotation(id, x, y, z)', ret: 'void', desc: 'Устанавливает поворот объекта в градусах.', example: 'game:SetRotation(id, 0, 45, 0)' },
+            { cat: 'Трансформ и цвет', name: 'GetRotation(id)', ret: 'table {x,y,z}', desc: 'Возвращает таблицу с углами поворота объекта.', example: 'local rot = game:GetRotation(id)' },
+            { cat: 'Трансформ и цвет', name: 'SetScale(id, x, y, z)', ret: 'void', desc: 'Меняет размер (масштаб) объекта.', example: 'game:SetScale(id, 2, 2, 2)' },
+            { cat: 'Трансформ и цвет', name: 'GetDistance(idA, idB)', ret: 'float', desc: 'Расстояние между двумя объектами.', example: 'local d = game:GetDistance(a, b)' },
+            { cat: 'Трансформ и цвет', name: 'SetColor(id, r, g, b, a)', ret: 'void', desc: 'Меняет цвет объекта (значения от 0 до 1).', example: 'game:SetColor(id, 1, 0.2, 0.2, 1)' },
 
-    let activeCategory = "all";
-    let searchQuery = "";
+            // Физика и Raycast
+            { cat: 'Физика и Raycast', name: 'AddRigidbody(id, mass, useGravity)', ret: 'void', desc: 'Добавляет физическое тело (Rigidbody) объекту.', example: 'game:AddRigidbody(id, 2.0, true)' },
+            { cat: 'Физика и Raycast', name: 'AddForce(id, x, y, z, impulse)', ret: 'void', desc: 'Толкает объект силой или мгновенным импульсом.', example: 'game:AddForce(id, 0, 10, 0, true)' },
+            { cat: 'Физика и Raycast', name: 'SetVelocity(id, x, y, z)', ret: 'void', desc: 'Напрямую задаёт скорость объекта.', example: 'game:SetVelocity(id, 0, 5, 10)' },
+            { cat: 'Физика и Raycast', name: 'Raycast(ox, oy, oz, dx, dy, dz, maxDistance)', ret: 'table / nil', desc: 'Пускает луч и возвращает данные попадания (id, name, distance, x, y, z).', example: 'local hit = game:Raycast(0, 5, 0, 0, -1, 0, 100)' },
 
-    const tabsEl = document.getElementById("categoryTabs");
-    const catalogEl = document.getElementById("apiCatalog");
-    const searchInput = document.getElementById("searchInput");
-    const counterEl = document.getElementById("endpointCounter");
-    const baseUrlInput = document.getElementById("baseUrlInput");
-    const tokenInput = document.getElementById("tokenInput");
-    const runnerMethod = document.getElementById("runnerMethod");
-    const runnerPath = document.getElementById("runnerPath");
-    const runnerBody = document.getElementById("runnerBody");
-    const responseOutput = document.getElementById("responseOutput");
-    const responseStatus = document.getElementById("responseStatus");
-    const toastEl = document.getElementById("toast");
+            // Ввод
+            { cat: 'Ввод', name: 'IsKeyDown(keyName)', ret: 'bool', desc: 'True в кадре нажатия клавиши (например "Space", "E").', example: 'if game:IsKeyDown("Space") then game:Log("Нажата клавиша Пробел!") end' },
+            { cat: 'Ввод', name: 'IsKeyHeld(keyName)', ret: 'bool', desc: 'True, пока клавиша удерживается.', example: 'if game:IsKeyHeld("W") then game:Log("Клавиша W удерживается") end' },
+            { cat: 'Ввод', name: 'IsKeyUp(keyName)', ret: 'bool', desc: 'True в кадре отпускания клавиши.', example: 'if game:IsKeyUp("Space") then game:Log("Клавиша Пробел отпущена") end' },
 
-    function showToast(text) {
-      toastEl.textContent = text;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 1600);
-    }
+            // Сцены
+            { cat: 'Сцены', name: 'LoadScene(sceneName)', ret: 'void', desc: 'Загружает другую сцену по имени.', example: 'game:LoadScene("MainMenu")' },
+            { cat: 'Сцены', name: 'GetActiveSceneName()', ret: 'string', desc: 'Возвращает имя текущей открытой сцены.', example: 'local s = game:GetActiveSceneName()' },
 
-    function renderTabs() {
-      const allTabs = [{ id: "all", title: "Все категории" }, ...API_CATEGORIES];
-      tabsEl.innerHTML = "";
+            // Сохранения
+            { cat: 'Сохранения', name: 'SaveString(key, value)', ret: 'void', desc: 'Сохраняет строку в настройках игры (PlayerPrefs).', example: 'game:SaveString("score", "100")' },
+            { cat: 'Сохранения', name: 'LoadString(key, defaultValue)', ret: 'string', desc: 'Загружает ранее сохранённую строку.', example: 'local val = game:LoadString("score", "0")' },
+            { cat: 'Сохранения', name: 'FileExists(fileName)', ret: 'bool', desc: 'Проверяет, существует ли файл в папке сохранений модов.', example: 'local ok = game:FileExists("save.txt")' },
+            { cat: 'Сохранения', name: 'SaveFile(fileName, text)', ret: 'void', desc: 'Сохраняет текст в безопасный файл мода.', example: 'game:SaveFile("save.txt", "Ваш текст для сохранения")' },
+            { cat: 'Сохранения', name: 'LoadFile(fileName)', ret: 'string', desc: 'Читает текст из файла мода.', example: 'local text = game:LoadFile("save.txt")' },
+            { cat: 'Сохранения', name: 'DeleteFile(fileName)', ret: 'void', desc: 'Удаляет файл мода.', example: 'game:DeleteFile("save.txt")' }
+        ];
 
-      allTabs.forEach(tab => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab" + (activeCategory === tab.id ? " active" : "");
-        btn.textContent = tab.title;
-        btn.addEventListener("click", () => {
-          activeCategory = tab.id;
-          renderTabs();
-          renderCatalog();
-        });
-        tabsEl.appendChild(btn);
-      });
-    }
-
-    function matchesSearch(item) {
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        item.method.toLowerCase().includes(q) ||
-        item.path.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q)
-      );
-    }
-
-    function renderCatalog() {
-      catalogEl.innerHTML = "";
-      let totalShown = 0;
-
-      API_CATEGORIES.forEach(cat => {
-        if (activeCategory !== "all" && activeCategory !== cat.id) return;
-        const filtered = cat.items.filter(matchesSearch);
-        if (filtered.length === 0) return;
-
-        totalShown += filtered.length;
-
-        const section = document.createElement("section");
-        section.className = "category-section";
-
-        const header = document.createElement("div");
-        header.className = "category-header";
-        header.innerHTML = `
-          <h2 class="category-title">${cat.title}</h2>
-          <span class="badge-count">${filtered.length}</span>
-        `;
-
-        const grid = document.createElement("div");
-        grid.className = "endpoints-grid";
-
-        filtered.forEach(item => {
-          const card = document.createElement("article");
-          card.className = "card";
-
-          card.innerHTML = `
-            <div>
-              <div class="card-top">
-                <span class="method method-${item.method}">${item.method}</span>
-                <code class="path">${item.path}</code>
-              </div>
-              <p class="desc" style="margin-top: 10px;">${item.desc}</p>
-            </div>
-            <div class="card-actions">
-              <button class="btn btn-ghost copy-btn" type="button">Копировать</button>
-              <button class="btn btn-ghost test-btn" type="button">Тест</button>
-            </div>
-          `;
-
-          card.querySelector(".copy-btn").addEventListener("click", () => {
-            navigator.clipboard?.writeText(`${item.method} ${item.path}`);
-            showToast(`Скопировано: ${item.path}`);
-          });
-
-          card.querySelector(".test-btn").addEventListener("click", () => {
-            runnerMethod.value = item.method;
-            runnerPath.value = item.path;
-            runnerBody.value = item.sampleBody || "";
-            document.getElementById("apiRunner").scrollIntoView({ behavior: "smooth", block: "nearest" });
-          });
-
-          grid.appendChild(card);
-        });
-
-        section.appendChild(header);
-        section.appendChild(grid);
-        catalogEl.appendChild(section);
-      });
-
-      counterEl.textContent = `${totalShown} эндпоинтов`;
-
-      if (totalShown === 0) {
-        catalogEl.innerHTML = `<p class="desc">Ничего не найдено по запросу «${searchQuery}».</p>`;
-      }
-    }
-
-    document.getElementById("sendRequestBtn").addEventListener("click", async () => {
-      const baseUrl = baseUrlInput.value.trim().replace(/\/+$/, "");
-      const rawPath = runnerPath.value.trim();
-      const path = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
-      const method = runnerMethod.value;
-      const url = `${baseUrl}${path}`;
-
-      const headers = { "Accept": "application/json" };
-      const token = tokenInput.value.trim();
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const options = { method, headers };
-
-      if (method !== "GET" && runnerBody.value.trim()) {
-        headers["Content-Type"] = "application/json";
-        options.body = runnerBody.value.trim();
-      }
-
-      responseStatus.textContent = "Отправка...";
-      responseOutput.textContent = `Запрос: ${method} ${url}`;
-
-      try {
-        const res = await fetch(url, options);
-        const text = await res.text();
-        responseStatus.textContent = `${res.status} ${res.statusText}`;
-
-        try {
-          const parsed = JSON.parse(text);
-          responseOutput.textContent = JSON.stringify(parsed, null, 2);
-        } catch {
-          responseOutput.textContent = text || "(пустой ответ)";
+        // Уведомление
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+            }, 2200);
         }
-      } catch (err) {
-        responseStatus.textContent = "Ошибка сети / CORS";
-        responseOutput.textContent = String(err);
-      }
-    });
 
-    document.getElementById("resetConfigBtn").addEventListener("click", () => {
-      baseUrlInput.value = "https://example.com";
-      tokenInput.value = "";
-      searchInput.value = "";
-      searchQuery = "";
-      activeCategory = "all";
-      renderTabs();
-      renderCatalog();
-    });
+        // Копирование в буфер обмена (через execCommand для совместимости)
+        function copyText(text, successMsg = 'Скопировано!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Не удалось скопировать');
+            }
+            document.body.removeChild(ta);
+        }
 
-    searchInput.addEventListener("input", e => {
-      searchQuery = e.target.value;
-      renderCatalog();
-    });
+        // Переключение вкладок
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.remove('hidden');
 
-    renderTabs();
-    renderCatalog();
-  </script>
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+
+            document.getElementById('mobile-menu')?.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Мобильное меню
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+            document.getElementById('mobile-menu')?.classList.toggle('hidden');
+        });
+
+        // Тема
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Категории и рендер API
+        function initApiReference() {
+            const catFilter = document.getElementById('cat-filter');
+            if (catFilter) {
+                const cats = [...new Set(API_METHODS.map(m => m.cat))];
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c;
+                    catFilter.appendChild(opt);
+                });
+                catFilter.addEventListener('change', renderApiList);
+            }
+            document.getElementById('search-input')?.addEventListener('input', renderApiList);
+            renderApiList();
+        }
+
+        function renderApiList() {
+            const list = document.getElementById('api-list');
+            if (!list) return;
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('cat-filter')?.value || 'all';
+
+            const filtered = API_METHODS.filter(m => {
+                const matchCat = cat === 'all' || m.cat === cat;
+                const matchQ = !q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 text-sm">Ничего не найдено по запросу.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map((m, idx) => `
+                <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${m.cat}</span>
+                            <code class="text-sm font-bold text-slate-900 dark:text-white">${m.name}</code>
+                            <span class="text-xs font-mono text-slate-400">→ ${m.ret}</span>
+                        </div>
+                        <button onclick="copyText(API_METHODS[${API_METHODS.indexOf(m)}].example, 'Пример скопирован!')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white transition">
+                            Копировать пример
+                        </button>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">${m.desc}</p>
+                    <pre class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">${m.example}</pre>
+                </div>
+            `).join('');
+        }
+
+        // Конструктор мода
+        function updateBuilder() {
+            const name = document.getElementById('b-name')?.value.trim() || 'MyMod';
+            const version = document.getElementById('b-version')?.value.trim() || '1.0.0';
+            const lang = document.getElementById('b-lang')?.value || 'lua';
+            const primitive = document.getElementById('b-primitive')?.value || 'Cube';
+            const physics = document.getElementById('b-physics')?.checked;
+            const gui = document.getElementById('b-gui')?.checked;
+
+            const codeFile = lang === 'lua' ? 'main.lua' : 'ModMain.dll';
+            const displayFile = lang === 'lua' ? 'main.lua' : 'ModMain.cs';
+
+            const jsonObj = {
+                Name: name,
+                icon: 'icon.png',
+                Version: version,
+                side: 'Shared',
+                vector: lang,
+                code: codeFile
+            };
+
+            let code = '';
+            if (lang === 'lua') {
+                code += `game:Log("Ваш текст при запуске мода: ${name} v${version}")\n\n`;
+                code += `local obj = game:CreatePrimitive("${primitive}", 0, 3, 0)\n`;
+                code += `game:SetColor(obj, 0.35, 0.55, 1.0, 1.0)\n`;
+                if (physics) code += `game:AddRigidbody(obj, 1.5, true)\n`;
+                if (gui) {
+                    code += `\nlocal win = game:CreateWindow("${name}", 20, 20, 240, 120)\n`;
+                    code += `game:AddLabel(win, "Ваш текст внутри окна")\n`;
+                    code += `local btn = game:AddButton(win, "Текст на кнопке")\n`;
+                }
+            } else {
+                code += `public class ModMain\n{\n    public void OnLoad(GameModAPI api)\n    {\n`;
+                code += `        api.Log("Ваш текст при запуске мода: ${name} v${version}");\n\n`;
+                code += `        int obj = api.CreatePrimitive("${primitive}", 0f, 3f, 0f);\n`;
+                code += `        api.SetColor(obj, 0.35f, 0.55f, 1.0f, 1.0f);\n`;
+                if (physics) code += `        api.AddRigidbody(obj, 1.5f, true);\n`;
+                if (gui) {
+                    code += `\n        int win = api.CreateWindow("${name}", 20f, 20f, 240f, 120f);\n`;
+                    code += `        api.AddLabel(win, "Ваш текст внутри окна");\n`;
+                    code += `        api.AddButton(win, "Текст на кнопке");\n`;
+                }
+                code += `    }\n}`;
+            }
+
+            const outJson = document.getElementById('out-json');
+            const outCode = document.getElementById('out-code');
+            const outLabel = document.getElementById('out-code-label');
+            if (outJson) outJson.textContent = JSON.stringify(jsonObj, null, 4);
+            if (outCode) outCode.textContent = code;
+            if (outLabel) outLabel.textContent = displayFile;
+
+            return { json: JSON.stringify(jsonObj, null, 4), code, displayFile };
+        }
+
+        function downloadFile(filename, content) {
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        ['b-name', 'b-version', 'b-lang', 'b-primitive', 'b-physics', 'b-gui'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', updateBuilder);
+            document.getElementById(id)?.addEventListener('change', updateBuilder);
+        });
+
+        document.getElementById('download-mod-btn')?.addEventListener('click', () => {
+            const { json, code, displayFile } = updateBuilder();
+            downloadFile('info.json', json);
+            setTimeout(() => downloadFile(displayFile, code), 200);
+            showToast('Файлы мода скачаны!');
+        });
+
+        // Промпт для ИИ (только в футере)
+        document.getElementById('ai-prompt-footer-btn')?.addEventListener('click', () => {
+            const summary = API_METHODS.map(m => `- ${m.name} -> ${m.ret}: ${m.desc}`).join('\n');
+            const promptText = `Ты помогаешь писать моды для игры GB Sandbox (Unity).\nПоддерживаются Lua (глобальный объект game, вызов через game:Метод(...)) и C# (.dll с классом ModMain и методом public void OnLoad(GameModAPI api)).\nСтруктура папки мода: Mods/<ИмяМода>/info.json (поля Name, icon, Version, side, vector, code) и файл скрипта.\n\nЗапрещено в C#-модах: System.IO, System.Net, System.Diagnostics, System.Reflection, Emit, Security, Win32, UnityEditor, UnityEngine.Networking.\n\nДоступные методы API:\n${summary}`;
+            copyText(promptText, 'Промпт для ИИ скопирован в буфер!');
+        });
+
+        // Инициализация
+        initApiReference();
+        updateBuilder();
+    </script>
 </body>
 </html>
